@@ -137,8 +137,8 @@ public class Tutorial05_ContextWithVTask_Solution {
      * <p>Alternative: spawn raw {@code Thread}s and replicate the bindings by hand. Possible but
      * error-prone; structured concurrency does the propagation for you.
      *
-     * <p>Common wrong attempt: assume the scoped value is lost across forks. Modern structured
-     * concurrency inherits scoped values on fork; that is the entire point.
+     * <p>Common wrong attempt: assume the scoped value is lost across forks. A Scope carries the
+     * binding of each registered key to its forks, and RequestContext registers its keys.
      */
     @Test
     @DisplayName("Exercise 4: Parallel tasks share context")
@@ -181,8 +181,8 @@ public class Tutorial05_ContextWithVTask_Solution {
 
     /**
      * Why this is idiomatic: bind multiple scoped values (trace id and tenant id) and fork tasks
-     * that read different ones. Each task picks up only the bindings it needs; the runtime
-     * propagates everything.
+     * that read different ones. Each task picks up only the bindings it needs; the library carries
+     * each registered key.
      *
      * <p>Alternative: pass each scoped value explicitly into the task closures. Works but
      * undermines the propagation guarantee that scoped values exist to provide.

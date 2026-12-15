@@ -448,7 +448,7 @@ public class Tutorial04_SecurityContextPatterns {
    *   <li>hasX() methods return Boolean for conditional logic
    *   <li>requireX() methods throw exceptions for guard clauses
    *   <li>null PRINCIPAL means anonymous/unauthenticated
-   *   <li>Security context propagates to child virtual threads
+   *   <li>The tasks Par and Scope fork see the security context
    * </ul>
    *
    * <p>Next: Tutorial 05 - Context with VTask for concurrent operations

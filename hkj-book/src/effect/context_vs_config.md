@@ -123,7 +123,7 @@ static {
 VTask<Result> process = VTask.delay(() -> {
     return Scope.<PartialResult>allSucceed()
         .fork(VTask.delay(() -> {
-            // ✓ REQUEST is automatically available!
+            // ✓ REQUEST is bound here: the key is registered
             RequestInfo info = REQUEST.get();
             return fetchData(info);
         }))
@@ -185,7 +185,7 @@ Result result = ScopedValue
 
 > **"Does this value need to automatically propagate to child virtual threads?"**
 
-If **yes** → Use `Context` with `ScopedValue`
+If **yes** → Use `Context` with `ScopedValue`, and [register the key](../monads/context_scoped.md#a-key-of-your-own)
 If **no** → Use `ConfigContext` (or plain parameter passing)
 
 ### Scenario-Based Recommendations
@@ -283,6 +283,11 @@ User user = getUser("123").runWithSync(appConfig);
 public final class RequestContext {
     public static final ScopedValue<String> TRACE_ID = ScopedValue.newInstance();
     public static final ScopedValue<String> USER_ID = ScopedValue.newInstance();
+
+    static {
+        // Register the keys once, so the tasks Par and Scope fork see their bindings
+        ContextPropagation.register(TRACE_ID, USER_ID);
+    }
 }
 
 // Use Context for request-scoped data
@@ -372,12 +377,12 @@ public class OrderController {
 │   │             .call(() -> {                                   │   │
 │   │                 // Services use app config (injected)       │   │
 │   │                 // Operations read request context          │   │
-│   │                 // Forked tasks inherit request context     │   │
+│   │                 // Forked tasks see the registered keys     │   │
 │   │             });                                             │   │
 │   └─────────────────────────────────────────────────────────────┘   │
 │                                                                     │
 │   ConfigContext: Application-level, passed at startup               │
-│   Context: Request-level, bound per request, inherits in forks      │
+│   Context: Request-level, bound per request, registered for forks   │
 │                                                                     │
 └─────────────────────────────────────────────────────────────────────┘
 ```

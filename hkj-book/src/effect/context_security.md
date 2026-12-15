@@ -66,6 +66,11 @@ public final class SecurityContext {
      * Session identifier for audit and tracking.
      */
     public static final ScopedValue<String> SESSION_ID = ScopedValue.newInstance();
+
+    static {
+        // A task forked by Par or Scope sees these keys as the forking thread has them bound
+        ContextPropagation.register(PRINCIPAL, ROLES, PERMISSIONS, AUTH_TOKEN, SESSION_ID);
+    }
 }
 ```
 
@@ -581,7 +586,7 @@ Security context propagates to forked virtual threads, since `SecurityContext` r
 <!-- verify -->
 ```java
 VTask<OrderValidation> validateOrder(Order order) {
-    // All forked tasks inherit security context
+    // Each forked task sees the security keys
     return Scope.<ValidationResult>allSucceed()
         // Has access to PRINCIPAL, ROLES, etc.
         .fork(validateInventory(order))

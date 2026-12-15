@@ -25,8 +25,8 @@ import org.junit.jupiter.api.Test;
  * </pre>
  *
  * <p>{@link Context} wraps Java 25's {@code ScopedValue} as a composable value. Bind the value once
- * at the boundary; every {@code Context.ask()} downstream reads it cleanly, and the binding
- * propagates across virtual-thread boundaries.
+ * at the boundary; every {@code Context.ask()} downstream reads it cleanly, and a registered key's
+ * binding reaches the tasks {@code Par} and {@code Scope} fork.
  *
  * <pre>
  *   Context&lt;String, User&gt; loadUser = Context.&lt;String&gt;ask().map(userService::find);

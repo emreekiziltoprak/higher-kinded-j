@@ -74,6 +74,12 @@ public final class RequestContext {
      * Operations should check this and fail fast if deadline has passed.
      */
     public static final ScopedValue<Instant> DEADLINE = ScopedValue.newInstance();
+
+    static {
+        // A task forked by Par or Scope sees these keys as the forking thread has them bound
+        ContextPropagation.register(
+            TRACE_ID, CORRELATION_ID, LOCALE, TENANT_ID, REQUEST_TIME, DEADLINE);
+    }
 }
 ```
 
@@ -161,8 +167,8 @@ public class RequestHandler {
     }
 
     private Response processRequest(HttpRequest request) {
-        // All code in this scope has access to request context
-        // including any virtual threads forked from here
+        // Code in this scope reads the request context,
+        // and so do the tasks Par and Scope fork from here
         return router.route(request);
     }
 }
@@ -242,7 +248,7 @@ public class ExternalServiceClient {
 │   │                                                             │    │
 │   │   ┌──────────────┐    ┌──────────────┐                      │    │
 │   │   │ Validate     │    │ Calculate    │   (forked tasks      │    │
-│   │   │ TRACE_ID=abc │    │ TRACE_ID=abc │    inherit context)  │    │
+│   │   │ TRACE_ID=abc │    │ TRACE_ID=abc │    see these keys)   │    │
 │   │   └──────────────┘    └──────────────┘                      │    │
 │   │                                                             │    │
 │   └─────────────────────┬───────────────────────────────────────┘    │
@@ -801,7 +807,7 @@ public class OrderController {
 
 ## Integration with VTask and Scope
 
-Request context propagates automatically to forked virtual threads:
+The tasks a `Scope` forks see the request context, since `RequestContext` registers its keys. [Register a key of your own](../monads/context_scoped.md#a-key-of-your-own) the same way:
 
 <!-- verify -->
 ```java
@@ -811,7 +817,7 @@ public class ForkingOrderService {
     public Order create(OrderRequest request) {
         log.info("Starting order creation");
 
-        // Context propagates to all forked tasks
+        // Each forked task sees the registered request keys
         return Scope.<OrderComponent>allSucceed()
             .fork(() -> {
                 log.info("Validating inventory");  // Has trace ID
