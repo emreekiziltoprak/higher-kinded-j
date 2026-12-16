@@ -114,8 +114,8 @@ public class Tutorial05_ContextWithVTask {
     /**
      * Exercise 3: Access context within VTask.of()
      *
-     * <p>A VTask.of() run within a scope runs on the calling thread, so it reads the scoped values
-     * bound there.
+     * <p>A VTask.of() that is run directly runs on the calling thread, so it reads the scoped
+     * values bound there. One forked through Scope runs as a subtask, and sees the registered keys.
      *
      * <p>Task: Create a VTask that reads context directly
      */

@@ -140,7 +140,8 @@ The diagram shows the binding of a registered key, `TRACE_ID`, reaching every ta
 | `Scope`: `allSucceed`, `anySucceed`, `firstComplete`, `accumulating`, then `join`, with or without the scope's own `timeout` | Those of registered keys |
 | `VStreamPar.parEvalMap` | Those of registered keys |
 | `VTaskPath.zipWith`, `zipWith3`, `parZipWith` and `race`, and a `ForPath`'s `par` steps | Those of registered keys: each runs through `Par` |
-| A Focus path's `traverseWith`; `PathOps.sequenceVTaskPar`, `traverseVTaskPar` and `raceVTask`; `VResultPath.firstSuccess`, `allSucceed` and `allSucceedAccumulating` | Those of registered keys: each runs through `Par` or `Scope` |
+| A `TraversalPath`'s `traverseWith`; `PathOps.sequenceVTaskPar`, `traverseVTaskPar` and `raceVTask`; `VResultPath.firstSuccess`, `allSucceed` and `allSucceedAccumulating` | Those of registered keys: each runs through `Par` or `Scope` |
+| A `FocusPath`'s or `AffinePath`'s `traverseWith` | Yes: it forks nothing, so the returned task runs on the thread that runs it |
 | `VTask.timeout` | Yes: it runs its task on the thread that runs the timeout |
 | `VTaskPath.timeout` and `withTimeout`, and `Resilience.builder(task).withTimeout(duration)` | Yes: they run the task through `VTask.timeout` |
 | `CircuitBreaker.protect`, and `VTaskPath.withCircuitBreaker` | Yes: each call runs under the breaker's `callTimeout`, through `VTask.timeout` |
